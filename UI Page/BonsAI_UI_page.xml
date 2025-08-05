@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+
+<g:evaluate>
+var logged_in_user = gs.getUserID().toString();
+var userGr = new GlideRecord("sys_user");
+userGr.get(logged_in_user);
+var user_name = userGr.name.toString();
+var chat_history = [];
+var gr = new GlideRecord('u_chat_message');
+gr.orderBy('sys_created_on');
+gr.query("user.sys_id", "logged_in_user");
+while (gr.next()) {
+  chat_history.push("["+gr.u_responsee + "]: " + gr.u_message);
+}
+
+</g:evaluate>
+
+<div id="chat-history">
+  Chat History
+  <j:forEach var="jvar_chat_entry" items="${chat_history}">
+    <p>${jvar_chat_entry}</p>
+  </j:forEach>
+</div>
+<div id="input-section">
+  <input id="input-message" placeholder="Type your message..."/>
+  <button id="send-button" onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+var loggedInUser = "${logged_in_user}";
+var loggedInUserName = "${user_name}";
+
+function sendMessage() {
+  var input = document.getElementById('input-message');
+  var message = input.value.trim();
+  if (message) {
+	var chatHistoryDiv = document.getElementById('chat-history');
+    var newMsg = document.createElement('p');
+    newMsg.textContent = "["+loggedInUserName + "]: " + message;
+    chatHistoryDiv.appendChild(newMsg);
+    input.value = '';
+    chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+    var ga = new GlideAjax('ChatMessageSaver');
+    ga.addParam('sysparm_name', 'saveMessage');
+    ga.addParam('sysparm_user', loggedInUser);
+	ga.addParam('sysparm_user_name', loggedInUserName);
+    ga.addParam('sysparm_message', message);
+    ga.getXMLAnswer(function(response) {
+      // Optionally reload or append message to chat history
+      location.reload();
+    });
+    input.value = '';
+  }
+}
+</script>
+
+<style>
+#input-message {
+  width: 300px;
+  height: 40px;
+}
+#send-button {
+  height: 40px;
+  box-shadow: none;
+}
+#send-button:hover, #send-button:focus, #send-button:active {
+  box-shadow: none;
+}
+#input-section {
+  position: fixed;
+  bottom: 0;
+  background: #fff;
+  width: 100%;
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+#chat-history {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 60px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+</style>
+</j:jelly>
