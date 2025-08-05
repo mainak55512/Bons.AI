@@ -156,7 +156,7 @@ fix_notes: ${fix_notes}
 				if (keGr.insert()) {
 					return "Generated " + keGr.number.toString() + ". Article is in 'Draft' state, please review and publish.";
 				} else {
-					return "Something went wrong! Couldn't generate KE";
+					return "Something went wrong! Couldn't generate Known Error Article";
 				}
 
 			} else {
